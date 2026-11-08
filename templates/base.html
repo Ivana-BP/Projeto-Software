@@ -3,22 +3,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tempo em Foco</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <title>{% block titulo %}Tempo em Foco{% endblock %}</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
 </head>
+
 <body>
 
     {% with mensagens = get_flashed_messages(with_categories=true) %}
         {% if mensagens %}
-            {% for categoria, mensagem in mensagens %}
-                <div class="mensagem {{ categoria }}">
-                    {{ mensagem }}
-                </div>
-            {% endfor %}
+            <div class="mensagens-container" aria-live="polite">
+                {% for categoria, mensagem in mensagens %}
+                    <div class="mensagem {{ categoria }}" role="alert">
+                        {{ mensagem }}
+                    </div>
+                {% endfor %}
+            </div>
         {% endif %}
     {% endwith %}
 
+    <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle"
+        aria-label="Ativar modo escuro"
+        aria-pressed="false"
+    >
+        🌙 Modo escuro
+    </button>
+
     {% block conteudo %}{% endblock %}
+
+    <script>
+        const botaoTema = document.getElementById("theme-toggle");
+        const chaveTema = "tempo-em-foco-tema";
+
+        function aplicarTema(tema) {
+            const modoEscuro = tema === "escuro";
+
+            document.body.classList.toggle("dark-mode", modoEscuro);
+
+            botaoTema.textContent = modoEscuro
+                ? "☀️ Modo claro"
+                : "🌙 Modo escuro";
+
+            botaoTema.setAttribute(
+                "aria-label",
+                modoEscuro
+                    ? "Ativar modo claro"
+                    : "Ativar modo escuro"
+            );
+
+            botaoTema.setAttribute(
+                "aria-pressed",
+                String(modoEscuro)
+            );
+
+            localStorage.setItem(chaveTema, tema);
+        }
+
+        // Recupera o tema escolhido anteriormente.
+        const temaSalvo = localStorage.getItem(chaveTema);
+        aplicarTema(temaSalvo || "claro");
+
+        // Alterna entre os temas.
+        botaoTema.addEventListener("click", function () {
+            const modoEscuroAtivo =
+                document.body.classList.contains("dark-mode");
+
+            aplicarTema(modoEscuroAtivo ? "claro" : "escuro");
+        });
+    </script>
 
 </body>
 </html>
