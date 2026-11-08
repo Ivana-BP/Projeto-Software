@@ -8,7 +8,7 @@
   --border: #dce5f1;
   --surface: #ffffff;
   --page: #f5f8fd;
-  --green: #16865d;
+  --green: #91b4a7;
   --orange: #a85a13;
   --shadow: 0 12px 34px rgba(32, 67, 125, .08);
 }
@@ -1226,4 +1226,271 @@ body.dark-mode .theme-toggle {
   background: #202b3b;
   color: #e5eaf3;
   border-color: #39485e;
+}
+
+/* =========================================
+   NOVOS ESTILOS - HORÁRIOS E DISPONIBILIDADE
+   ========================================= */
+
+/* Seleção de vários dias da semana */
+
+.weekday-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.weekday-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: .85rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.weekday-option:hover {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+}
+
+.weekday-option input[type="checkbox"] {
+    width: 17px;
+    min-height: 17px;
+    margin: 0;
+    accent-color: var(--blue);
+    cursor: pointer;
+}
+
+/* Itens de disponibilidade e pausas */
+
+.availability-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px;
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.availability-item strong {
+    display: block;
+    color: var(--navy);
+    font-size: .9rem;
+}
+
+.availability-item small {
+    display: block;
+    color: var(--muted);
+    font-size: .8rem;
+    margin-top: 3px;
+}
+
+.availability-item form {
+    margin: 0;
+}
+
+/* Botões menores */
+
+.button-small {
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid #e7caca;
+    border-radius: 8px;
+    background: #fff0f0;
+    color: #a33131;
+    font-size: .78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.button-small:hover {
+    background: #ffe0e0;
+}
+
+/* Estado vazio */
+
+.empty-state {
+    padding: 30px 18px;
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    background: var(--page);
+}
+
+.empty-state .section-icon {
+    margin: 0 auto 12px;
+}
+
+.empty-state h3 {
+    color: var(--navy);
+    margin: 0 0 8px;
+    font-size: 1rem;
+}
+
+.empty-state p {
+    color: var(--muted);
+    font-size: .88rem;
+    margin: 0 auto 18px;
+    max-width: 460px;
+}
+
+/* Área de mensagens */
+
+.mensagens-container {
+    width: min(1120px, calc(100% - 40px));
+    margin: 14px auto;
+}
+
+.mensagem {
+    padding: 12px 15px;
+    margin-bottom: 8px;
+    border: 1px solid #bce7cd;
+    border-radius: 10px;
+    background: #eaf8f0;
+    color: #17633f;
+    font-size: .88rem;
+}
+
+.mensagem.error,
+.mensagem.erro,
+.mensagem.danger {
+    border-color: #f1c4c4;
+    background: #fff0f0;
+    color: #9c2e2e;
+}
+
+/* Ajustes para telas menores */
+
+@media (max-width: 560px) {
+    .weekday-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .availability-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .availability-item form {
+        width: 100%;
+    }
+
+    .availability-item .button-small {
+        width: 100%;
+    }
+}
+
+/* Compatibilidade com o modo escuro */
+
+body.dark-mode .weekday-option {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+body.dark-mode .weekday-option:hover {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+}
+
+body.dark-mode .availability-item {
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+body.dark-mode .availability-item strong,
+body.dark-mode .empty-state h3 {
+    color: var(--navy);
+}
+
+body.dark-mode .empty-state {
+    background: var(--page);
+    border-color: var(--border);
+}
+
+body.dark-mode .button-small {
+    background: #40282d;
+    color: #ffc4c4;
+    border-color: #70434a;
+}
+
+body.dark-mode .mensagem {
+    background: #20382f;
+    color: #b6e8ce;
+    border-color: #355c49;
+}
+
+body.dark-mode .mensagem.error,
+body.dark-mode .mensagem.erro,
+body.dark-mode .mensagem.danger {
+    background: #40282d;
+    color: #ffc4c4;
+    border-color: #70434a;
+}
+
+/* =========================================
+   CORREÇÕES DOS BOTÕES NO MODO ESCURO
+   ========================================= */
+
+/* Botões principais: salvar disponibilidade e salvar pausa */
+.button-primary {
+    color: #ffffff;
+    background: #2463d4;
+    border: 1px solid #2463d4;
+}
+
+.button-primary:hover {
+    color: #ffffff;
+    background: #174eaf;
+    border-color: #174eaf;
+}
+
+/* Garante a leitura dos botões no modo escuro */
+body.dark-mode .button-primary {
+    color: #ffffff;
+    background: #2463d4;
+    border-color: #2463d4;
+}
+
+body.dark-mode .button-primary:hover {
+    color: #ffffff;
+    background: #174eaf;
+    border-color: #174eaf;
+}
+
+/* Botão Ver planejamento */
+body.dark-mode a.button,
+body.dark-mode button.button {
+    color: #ffffff;
+}
+
+/* Mantém o texto visível nos botões secundários */
+body.dark-mode .button-secondary {
+    color: #e5eaf3;
+    background: #263a58;
+    border-color: #536783;
+}
+
+body.dark-mode .button-secondary:hover {
+    color: #ffffff;
+    background: #344c70;
+}
+
+/* Botões de texto no modo escuro */
+body.dark-mode .text-button,
+body.dark-mode .link-button {
+    color: #a4c2ff;
 }

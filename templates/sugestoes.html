@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+ {% extends "base.html" %}
 
 {% block conteudo %}
 
@@ -8,12 +8,8 @@
   </a>
 
   <nav class="main-nav" aria-label="Navegação principal">
-    <a class="nav-link" href="{{ url_for('tarefas') }}">
-      Minhas tarefas
-    </a>
-    <a class="nav-link active" href="{{ url_for('planejamento') }}" aria-current="page">
-      Planejamento
-    </a>
+    <a class="nav-link" href="{{ url_for('tarefas') }}">Minhas tarefas</a>
+    <a class="nav-link active" href="{{ url_for('planejamento') }}" aria-current="page">Planejamento</a>
   </nav>
 
   <a class="profile-pill" href="{{ url_for('sair') }}">
@@ -27,31 +23,28 @@
     <div>
       <p class="eyebrow">VISÃO GERAL</p>
       <h1>Seu planejamento</h1>
-      <p class="muted">
-        Uma visão simples para ajudar você a decidir o que fazer primeiro.
-      </p>
+      <p class="muted">Uma visão simples para ajudar você a decidir o que fazer primeiro.</p>
     </div>
 
-    <a class="button button-secondary" href="{{ url_for('tarefas') }}">
-      ← Voltar às tarefas
-    </a>
+    <a class="button button-secondary" href="{{ url_for('tarefas') }}">← Voltar às tarefas</a>
   </div>
 
   <section class="welcome-summary">
     <div>
       <span class="summary-kicker">SEU TEMPO DISPONÍVEL</span>
-      <div class="time-amount">3h <span>00min</span></div>
-      <p>
-        Exemplo de disponibilidade informada para segunda-feira,
-        das 18h às 21h.
-      </p>
+
+      <div class="time-amount">
+        {{ (total_minutos // 60) }}h
+        <span>{{ "%02d"|format(total_minutos % 60) }}min</span>
+      </div>
+
+      <p>Tempo disponível por dia, considerando seus horários e pausas cadastrados.</p>
     </div>
 
     <div class="summary-graphic" aria-hidden="true">
       <div class="clock-face">
-        <span>18</span>
-        <span>21</span>
-        <b>3h</b>
+        <span>◷</span>
+        <b>{{ (total_minutos // 60) }}h</b>
       </div>
     </div>
   </section>
@@ -61,7 +54,7 @@
       <span class="stat-icon blue">☷</span>
       <div>
         <p>Tarefas pendentes</p>
-        <strong>2</strong>
+        <strong>{{ tarefas|length }}</strong>
         <small>Atividades cadastradas</small>
       </div>
     </article>
@@ -70,8 +63,8 @@
       <span class="stat-icon orange">⚑</span>
       <div>
         <p>Prioridade alta</p>
-        <strong>1</strong>
-        <small>Requer atenção primeiro</small>
+        <strong>{{ prioridades_altas }}</strong>
+        <small>Requerem atenção</small>
       </div>
     </article>
 
@@ -79,8 +72,13 @@
       <span class="stat-icon green">◷</span>
       <div>
         <p>Tempo estimado</p>
-        <strong>3h</strong>
-        <small>Para as tarefas de exemplo</small>
+        <strong>
+          {{ total_minutos and (tarefas_minutos // 60) or 0 }}h
+          {% if tarefas_minutos % 60 %}
+            {{ "%02d"|format(tarefas_minutos % 60) }}min
+          {% endif %}
+        </strong>
+        <small>Somatório das tarefas</small>
       </div>
     </article>
   </section>
@@ -91,70 +89,72 @@
         <span class="section-icon">✦</span>
         <h2 id="suggestion-title">Sugestões para sua rotina</h2>
       </div>
-      <span class="date-chip">Baseadas em regras simples</span>
+
+      <span class="date-chip">Baseadas nas suas tarefas</span>
     </div>
 
-    <article class="suggestion-card">
-      <div class="suggestion-number">1</div>
+    {% if sugestoes %}
+      {% for sugestao in sugestoes %}
+        <article class="suggestion-card">
+          <div class="suggestion-number">{{ loop.index }}</div>
 
-      <div class="suggestion-content">
-        <div class="suggestion-title-row">
-          <h3>Priorize o estudo para a prova</h3>
-          <span class="priority priority-high">Alta</span>
-        </div>
+          <div class="suggestion-content">
+            <div class="suggestion-title-row">
+              <h3>{{ sugestao.titulo }}</h3>
 
-        <p>
-          A tarefa tem prioridade alta. Reserve 2 horas do período disponível
-          para revisar o conteúdo antes do prazo.
-        </p>
+              {% if sugestao.prioridade == "alta" %}
+                <span class="priority priority-high">Alta</span>
+              {% elif sugestao.prioridade == "média" %}
+                <span class="priority priority-medium">Média</span>
+              {% else %}
+                <span class="priority priority-low">Baixa</span>
+              {% endif %}
+            </div>
 
-        <div class="suggestion-meta">
-          <span>◷ 120 minutos</span>
-          <span>▣ Prazo: 25/10/2026</span>
-        </div>
+            <p>{{ sugestao.motivo }}</p>
+
+            <div class="suggestion-meta">
+              <span>
+                ◷
+                {% if sugestao.duracao_horas %}
+                  {{ sugestao.duracao_horas }} hora(s)
+                {% elif sugestao.duracao %}
+                  {{ sugestao.duracao }} minuto(s)
+                {% else %}
+                  Duração não informada
+                {% endif %}
+              </span>
+
+              {% if sugestao.prazo %}
+                <span>▣ Prazo: {{ sugestao.prazo.strftime("%d/%m/%Y") }}</span>
+              {% else %}
+                <span>▣ Sem prazo definido</span>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <span class="section-icon">✦</span>
+        <h3>Nenhuma sugestão por enquanto</h3>
+        <p>Cadastre suas tarefas e informe duração, prioridade ou prazo para visualizar sugestões de planejamento.</p>
+
+        <a class="button button-primary" href="{{ url_for('tarefas') }}">Cadastrar tarefas</a>
       </div>
-    </article>
-
-    <article class="suggestion-card">
-      <div class="suggestion-number">2</div>
-
-      <div class="suggestion-content">
-        <div class="suggestion-title-row">
-          <h3>Use o tempo restante para a leitura</h3>
-          <span class="priority priority-medium">Média</span>
-        </div>
-
-        <p>
-          Após o estudo, utilize a 1 hora restante para ler o artigo da
-          disciplina, se o período e as demais responsabilidades permitirem.
-        </p>
-
-        <div class="suggestion-meta">
-          <span>◷ 60 minutos</span>
-          <span>▣ Prazo: 27/10/2026</span>
-        </div>
-      </div>
-    </article>
+    {% endif %}
 
     <div class="notice-box">
       <span class="notice-icon">i</span>
       <p>
-        <strong>Importante:</strong> estas sugestões são demonstrativas e usam
-        regras predefinidas de prioridade, duração e prazo. Confirme se o
-        planejamento combina com sua rotina antes de segui-lo.
+        <strong>Importante:</strong> as sugestões são geradas por regras simples de prioridade,
+        duração e prazo. Confira se o planejamento combina com sua rotina antes de segui-lo.
       </p>
     </div>
 
-    <div id="action-feedback" class="inline-message" role="status" hidden></div>
-
     <div class="panel-actions">
-      <a class="button button-secondary" href="{{ url_for('tarefas') }}">
-        Editar tarefas e horários
-      </a>
-
-      <button class="button button-primary" id="refresh-button" type="button">
-        Atualizar demonstração ↻
-      </button>
+      <a class="button button-secondary" href="{{ url_for('tarefas') }}">Editar tarefas e horários</a>
+      <a class="button button-primary" href="{{ url_for('planejamento') }}">Atualizar planejamento ↻</a>
     </div>
   </section>
 </main>
@@ -164,16 +164,5 @@
   <span>Seu tempo, suas conquistas.</span>
   <a href="{{ url_for('index') }}">Voltar à entrada</a>
 </footer>
-
-<script>
-  document.getElementById('refresh-button').addEventListener('click', () => {
-    const feedback = document.getElementById('action-feedback');
-
-    feedback.textContent =
-      'Demonstração atualizada. Para recalcular com outros dados, volte à tela de tarefas e ajuste as informações.';
-
-    feedback.hidden = false;
-  });
-</script>
 
 {% endblock %}

@@ -24,13 +24,17 @@
     <div>
       <p class="eyebrow">SEU PLANEJAMENTO</p>
       <h1>Organize sua rotina</h1>
-      <p class="muted">Cadastre suas atividades e informe quando você tem tempo livre.</p>
+      <p class="muted">
+        Cadastre suas atividades, defina quando pretende realizá-las
+        e informe seus horários livres.
+      </p>
     </div>
     <span class="date-chip">Tempo em Foco</span>
   </div>
 
   <div class="content-grid">
 
+    <!-- Cadastro de tarefas -->
     <section class="panel">
       <div class="panel-heading">
         <div>
@@ -40,41 +44,97 @@
         <span class="required-note">* Obrigatório</span>
       </div>
 
+      <p class="muted small-copy">
+        Registre uma atividade. O prazo é a data limite; o período de realização
+        indica quando você pretende começar e terminar.
+      </p>
+
       <form class="stack-form" method="POST" action="{{ url_for('tarefas') }}">
 
         <div>
           <label for="titulo">Nome da tarefa *</label>
-          <input id="titulo" name="titulo" maxlength="150"
-                 placeholder="Ex.: Estudar para a prova" required>
+          <input
+            id="titulo"
+            name="titulo"
+            maxlength="150"
+            placeholder="Ex.: Estudar para a prova"
+            required
+          >
         </div>
 
         <div>
           <label for="descricao">Descrição (opcional)</label>
-          <textarea id="descricao" name="descricao" rows="2"
-                    placeholder="Detalhes da atividade"></textarea>
+          <textarea
+            id="descricao"
+            name="descricao"
+            rows="2"
+            placeholder="Detalhes da atividade"
+          ></textarea>
+          <small class="field-help">
+            Explique o que precisa ser feito, se isso ajudar na organização.
+          </small>
         </div>
 
         <div class="form-row">
           <div>
-            <label for="prazo">Prazo *</label>
-            <input id="prazo" name="prazo" type="date" required>
+            <label for="data_inicio">Data de início</label>
+            <input id="data_inicio" name="data_inicio" type="date">
           </div>
 
           <div>
-            <label for="prioridade">Prioridade *</label>
-            <select id="prioridade" name="prioridade" required>
-              <option value="alta">Alta</option>
-              <option value="média">Média</option>
-              <option value="baixa">Baixa</option>
-            </select>
+            <label for="data_fim">Data de término</label>
+            <input id="data_fim" name="data_fim" type="date">
+          </div>
+        </div>
+
+        <small class="field-help">
+          Esses campos são opcionais. Use-os para indicar o período planejado
+          para realizar a atividade.
+        </small>
+
+        <div class="form-row">
+          <div>
+            <label for="duracao_horas">Duração estimada (horas)</label>
+            <input
+              id="duracao_horas"
+              name="duracao_horas"
+              type="number"
+              min="1"
+              max="8760"
+              step="1"
+              placeholder="Ex.: 3"
+            >
+          </div>
+
+          <div>
+            <label for="prazo">Prazo final *</label>
+            <input id="prazo" name="prazo" type="date" required>
           </div>
         </div>
 
         <div>
-          <label for="duracao">Duração estimada (minutos) *</label>
-          <input id="duracao" name="duracao" type="number"
-                 min="1" max="1440" value="120" required>
-          <small class="field-help">Informe quanto tempo você acredita que precisará.</small>
+          <label for="prioridade">Prioridade *</label>
+          <select id="prioridade" name="prioridade" required>
+            <option value="alta">Alta</option>
+            <option value="média" selected>Média</option>
+            <option value="baixa">Baixa</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="duracao">Tempo estimado de trabalho (minutos)</label>
+          <input
+            id="duracao"
+            name="duracao"
+            type="number"
+            min="1"
+            max="1440"
+            placeholder="Ex.: 120"
+          >
+          <small class="field-help">
+            Campo opcional. Informe o tempo efetivo de trabalho.
+            Ex.: 120 minutos equivalem a 2 horas.
+          </small>
         </div>
 
         <button class="button button-primary button-full" type="submit">
@@ -83,7 +143,9 @@
       </form>
     </section>
 
+    <!-- Disponibilidade e pausas -->
     <section class="panel">
+
       <div class="panel-heading">
         <div>
           <span class="section-icon">◷</span>
@@ -91,37 +153,60 @@
         </div>
       </div>
 
-      <p class="muted small-copy">Informe um período livre para planejar suas atividades.</p>
+      <p class="muted small-copy">
+        Marque os dias e horários em que você costuma ter tempo livre.
+        Você pode cadastrar mais de um período.
+      </p>
 
-      <form class="stack-form" method="POST"
-            action="{{ url_for('adicionar_disponibilidade') }}">
+      <form
+        class="stack-form"
+        method="POST"
+        action="{{ url_for('adicionar_disponibilidade') }}"
+      >
 
         <div>
-          <label for="dia">Dia da semana *</label>
-          <select id="dia" name="dia" required>
-            <option value="1">Segunda-feira</option>
-            <option value="2">Terça-feira</option>
-            <option value="3">Quarta-feira</option>
-            <option value="4">Quinta-feira</option>
-            <option value="5">Sexta-feira</option>
-            <option value="6">Sábado</option>
-            <option value="7">Domingo</option>
-          </select>
+          <label>Dias da semana *</label>
+          <div class="weekday-grid">
+            {% for numero, nome in [
+              (1, 'Segunda'), (2, 'Terça'), (3, 'Quarta'),
+              (4, 'Quinta'), (5, 'Sexta'), (6, 'Sábado'), (7, 'Domingo')
+            ] %}
+              <label class="weekday-option">
+                <input type="checkbox" name="dias" value="{{ numero }}">
+                <span>{{ nome }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          <small class="field-help">
+            Selecione um ou vários dias.
+          </small>
         </div>
 
         <div class="form-row">
           <div>
-            <label for="inicio">Início *</label>
-            <input id="inicio" name="inicio" type="time" value="18:00" required>
+            <label for="disp_inicio">Início *</label>
+            <input
+              id="disp_inicio"
+              name="inicio"
+              type="time"
+              value="18:00"
+              required
+            >
           </div>
 
           <div>
-            <label for="fim">Fim *</label>
-            <input id="fim" name="fim" type="time" value="21:00" required>
+            <label for="disp_fim">Fim *</label>
+            <input
+              id="disp_fim"
+              name="fim"
+              type="time"
+              value="21:00"
+              required
+            >
           </div>
         </div>
 
-        <button class="button button-secondary button-full" type="submit">
+        <button class="button button-primary button-full" type="submit">
           Salvar disponibilidade
         </button>
       </form>
@@ -130,27 +215,139 @@
         <span class="summary-icon">✓</span>
         <div>
           <strong>Períodos cadastrados</strong>
-          {% for item in disponibilidades %}
-            <p>
-              {{ ['Segunda-feira', 'Terça-feira', 'Quarta-feira',
-                  'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'][item.dia_semana - 1] }},
-              das {{ item.hora_inicio.strftime('%H:%M') }}
-              às {{ item.hora_fim.strftime('%H:%M') }}
 
-              <form method="POST"
-                    action="{{ url_for('excluir_disponibilidade', availability_id=item.id_disponibilidade) }}">
-                <button type="submit">Excluir</button>
+          {% for item in disponibilidades %}
+            <div class="availability-item">
+              <p>
+                {{ [
+                  'Segunda-feira', 'Terça-feira', 'Quarta-feira',
+                  'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'
+                ][item.dia_semana - 1] }},
+                das {{ item.hora_inicio.strftime('%H:%M') }}
+                às {{ item.hora_fim.strftime('%H:%M') }}
+              </p>
+
+              <form
+                method="POST"
+                action="{{ url_for(
+                  'excluir_disponibilidade',
+                  availability_id=item.id_disponibilidade
+                ) }}"
+              >
+                <button class="button button-small button-danger" type="submit">
+                  Excluir
+                </button>
               </form>
-            </p>
+            </div>
           {% else %}
             <p>Nenhum horário cadastrado ainda.</p>
           {% endfor %}
         </div>
       </div>
-    </section>
 
+      <hr>
+
+      <div class="panel-heading">
+        <div>
+          <span class="section-icon">Ⅱ</span>
+          <h2>Adicionar pausa</h2>
+        </div>
+      </div>
+
+      <p class="muted small-copy">
+        Cadastre períodos em que você não estará disponível, como almoço,
+        descanso ou compromissos fixos. As pausas serão descontadas
+        dos horários livres.
+      </p>
+
+      <form
+        class="stack-form"
+        method="POST"
+        action="{{ url_for('adicionar_pausa') }}"
+      >
+
+        <div>
+          <label>Dias da pausa *</label>
+          <div class="weekday-grid">
+            {% for numero, nome in [
+              (1, 'Segunda'), (2, 'Terça'), (3, 'Quarta'),
+              (4, 'Quinta'), (5, 'Sexta'), (6, 'Sábado'), (7, 'Domingo')
+            ] %}
+              <label class="weekday-option">
+                <input type="checkbox" name="dias" value="{{ numero }}">
+                <span>{{ nome }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          <small class="field-help">
+            Marque os dias em que essa pausa acontece.
+          </small>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="pausa_inicio">Início *</label>
+            <input
+              id="pausa_inicio"
+              name="inicio"
+              type="time"
+              value="12:00"
+              required
+            >
+          </div>
+
+          <div>
+            <label for="pausa_fim">Fim *</label>
+            <input
+              id="pausa_fim"
+              name="fim"
+              type="time"
+              value="13:00"
+              required
+            >
+          </div>
+        </div>
+
+        <button class="button button-primary button-full" type="submit">
+          Salvar pausa
+        </button>
+      </form>
+
+      <div class="availability-summary">
+        <span class="summary-icon">Ⅱ</span>
+        <div>
+          <strong>Pausas cadastradas</strong>
+
+          {% for pausa in pausas %}
+            <div class="availability-item">
+              <p>
+                {{ [
+                  'Segunda-feira', 'Terça-feira', 'Quarta-feira',
+                  'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'
+                ][pausa.dia_semana - 1] }},
+                das {{ pausa.hora_inicio.strftime('%H:%M') }}
+                às {{ pausa.hora_fim.strftime('%H:%M') }}
+              </p>
+
+              <form
+                method="POST"
+                action="{{ url_for('excluir_pausa', pause_id=pausa.id_pausa) }}"
+              >
+                <button class="button button-small button-danger" type="submit">
+                  Excluir
+                </button>
+              </form>
+            </div>
+          {% else %}
+            <p>Nenhuma pausa cadastrada ainda.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+    </section>
   </div>
 
+  <!-- Listagem das tarefas -->
   <section class="panel task-list-panel">
     <div class="panel-heading">
       <div>
@@ -165,6 +362,7 @@
         <thead>
           <tr>
             <th>Tarefa</th>
+            <th>Período</th>
             <th>Prazo</th>
             <th>Prioridade</th>
             <th>Duração</th>
@@ -183,6 +381,24 @@
               {% endif %}
             </td>
 
+            <td>
+              {% if tarefa.data_inicio or tarefa.data_fim %}
+                {% if tarefa.data_inicio %}
+                  {{ tarefa.data_inicio.strftime('%d/%m/%Y') }}
+                {% else %}
+                  —
+                {% endif %}
+                até
+                {% if tarefa.data_fim %}
+                  {{ tarefa.data_fim.strftime('%d/%m/%Y') }}
+                {% else %}
+                  —
+                {% endif %}
+              {% else %}
+                —
+              {% endif %}
+            </td>
+
             <td>{{ tarefa.prazo.strftime('%d/%m/%Y') }}</td>
 
             <td>
@@ -191,7 +407,20 @@
               </span>
             </td>
 
-            <td>{{ tarefa.duracao_estimada_minutos }} min</td>
+            <td>
+              {% if tarefa.duracao_estimada_horas %}
+                {{ tarefa.duracao_estimada_horas }} hora(s)
+              {% endif %}
+
+              {% if tarefa.duracao_estimada_minutos %}
+                {% if tarefa.duracao_estimada_horas %}<br>{% endif %}
+                {{ tarefa.duracao_estimada_minutos }} minuto(s)
+              {% endif %}
+
+              {% if not tarefa.duracao_estimada_horas and not tarefa.duracao_estimada_minutos %}
+                Não informado
+              {% endif %}
+            </td>
 
             <td>
               {% if tarefa.status == 'concluída' %}
@@ -203,14 +432,18 @@
 
             <td>
               {% if tarefa.status == 'pendente' %}
-              <form method="POST"
-                    action="{{ url_for('concluir_tarefa', task_id=tarefa.id_tarefa) }}">
-                <button type="submit">Concluir</button>
-              </form>
+                <form
+                  method="POST"
+                  action="{{ url_for('concluir_tarefa', task_id=tarefa.id_tarefa) }}"
+                >
+                  <button type="submit">Concluir</button>
+                </form>
               {% endif %}
 
-              <form method="POST"
-                    action="{{ url_for('excluir_tarefa', task_id=tarefa.id_tarefa) }}">
+              <form
+                method="POST"
+                action="{{ url_for('excluir_tarefa', task_id=tarefa.id_tarefa) }}"
+              >
                 <button type="submit">Excluir</button>
               </form>
             </td>
@@ -218,7 +451,7 @@
 
           {% else %}
           <tr>
-            <td colspan="6">Você ainda não cadastrou nenhuma tarefa.</td>
+            <td colspan="7">Você ainda não cadastrou nenhuma tarefa.</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -226,7 +459,9 @@
     </div>
 
     <div class="panel-actions">
-      <span class="muted small-copy">Suas tarefas ficam salvas na sua conta.</span>
+      <span class="muted small-copy">
+        Suas tarefas ficam salvas na sua conta.
+      </span>
       <a class="button button-primary" href="{{ url_for('planejamento') }}">
         Ver planejamento →
       </a>
